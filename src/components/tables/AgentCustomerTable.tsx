@@ -49,7 +49,7 @@ const AgentCustomerTable = ({data, error, pagination}: {data: any[], error: stri
                 actions={[
                     { 
                         label: 'New Loan', 
-                        href: `/agent/loans/new?customerId=${id}&businessId=${row.businesses[0].businessId}`,
+                        href: `/agent/loans/new?customerId=${row.userId}&businessId=${row.businesses[0].businessId}`,
                         variant: 'primary', 
                         icon: Plus
                     },
