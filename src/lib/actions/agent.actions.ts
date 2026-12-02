@@ -86,10 +86,12 @@ export const newLoanAction = async (
     const token = await getAccessToken();
 
     const res = await SERVER.post(
-      "business-users/loans/apply",
+      "business-users/loans/apply?platform=web",
       payload,
       { token }
     );
+
+    console.log("NEW LOAN RESPONSE:", res);
 
     if (res.error || !res.data) {
       return {
