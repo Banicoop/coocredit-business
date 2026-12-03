@@ -14,7 +14,6 @@ export const guarantorSchema = z.object({
 export const loanApplicationSchema = z.object({
   businessId: z.string().min(1, "Business is required"),
   userId: z.string().min(1, "Customer is required"),
-  platform: z.string().min(1, "Platform is required"),
   amount: z
     .string()
     .min(1, "Loan amount must be at least 100")

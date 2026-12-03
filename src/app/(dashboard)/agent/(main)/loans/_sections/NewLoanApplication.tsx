@@ -15,9 +15,11 @@ import {
 } from "@/schema/loan.schema";
 import { LOAN_APPLICATION_STEPS } from "@/constant/data";
 import PinVerification from "../../customers/_sections/PinVerification";
+import { toast } from "sonner";
 
 interface NewLoanApplicationProps {
   businessId: string;
+  isPending?: boolean;
   userId: string;
   onSubmit: (payload: LoanApplicationPayload) => Promise<void>;
 }
@@ -63,6 +65,7 @@ const NewLoanApplication = ({
   businessId,
   userId,
   onSubmit,
+  isPending,
 }: NewLoanApplicationProps) => {
   const [currentStep, setCurrentStep] = useState<number>(STEP.DETAILS);
 
@@ -157,6 +160,10 @@ const NewLoanApplication = ({
     );
 
     if (invalidStep !== undefined) goToStep(invalidStep);
+    toast.error(
+      Object.values(formErrors)[0]?.message?.toString() ??
+        "Some application details are invalid.",
+    );
   };
 
   const handleFormSubmit = (event: React.SyntheticEvent<HTMLFormElement>) => {
