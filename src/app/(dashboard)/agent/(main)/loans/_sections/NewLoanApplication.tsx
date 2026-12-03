@@ -615,7 +615,7 @@ const NewLoanApplication = ({
                 <Button
                   key="continue"
                   type="button"
-                  variant="primary"
+                  variant="secondary"
                   onClick={goNext}
                   className="w-full sm:w-auto"
                 >
