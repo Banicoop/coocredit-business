@@ -48,6 +48,7 @@ const LoanApplicationContent = () => {
         <BackButton label="Back" />
 
         <NewLoanApplication
+          isPending={isPending}
           userId={customerId}
           businessId={businessId}
           onSubmit={handleSubmit}
