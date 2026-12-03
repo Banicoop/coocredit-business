@@ -91,7 +91,7 @@ export const newLoanAction = async (
       { token }
     );
 
-    console.log("NEW LOAN RESPONSE:", res);
+    // console.log("NEW LOAN RESPONSE:", res);
 
     if (res.error || !res.data) {
       return {
