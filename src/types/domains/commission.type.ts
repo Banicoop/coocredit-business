@@ -1,12 +1,16 @@
 export type Commission = {
   _id: string;
-  taskType?: 'disbursement_commission' | 'repayment_commission' | string;
+  taskType: string;
   amount: number;
   rewardPoints: number;
   loanId?: string;
   repaymentId?: string;
   status: string;
   calculatedAt: string;
+  commissionId: string;
+  userId: string;
+  agentId: string;
+  createdAt: string;
   payableAt?: string;
   profile?: {
     firstName?: string;
@@ -15,4 +19,10 @@ export type Commission = {
     product?: string;
     userId?: string;
   };
+  user?: {
+    firstName?: string;
+    lastName?: string;
+    profileImage?: string;
+  };
 };
+

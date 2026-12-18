@@ -187,3 +187,21 @@ export const validateBusinessUser = async ({userId, businessId, businessSegment,
     };
   }
 }
+
+
+export const getAllCommissions = async () => {
+  try {
+    const token = await getAccessToken();
+    const result = await SERVER.get('commission', { token });
+
+    return {
+      success: true as const,
+      data: result,
+    };
+  } catch (error: unknown) {
+    return {
+      success: false as const,
+      error: error instanceof Error ? error.message : 'Something went wrong. Please try again later',
+    };
+  }
+};

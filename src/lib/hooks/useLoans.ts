@@ -98,7 +98,6 @@ export const useGetDailyRepayment = (
 
       return res;
     },
-
     enabled: canFetch,
     placeholderData: keepPreviousData,
     staleTime: 30_000,

@@ -174,11 +174,11 @@ export const managersData = [
     href: '/manager/team',
     icon: 'team'
   },
-  // {
-  //   label: 'Risk Analytics',
-  //   href: '/manager/analytics',
-  //   icon: 'shieldHalf'
-  // },
+  {
+    label: 'All Commissions',
+    href: '/manager/commissions',
+    icon: 'shieldHalf'
+  },
   // {
   //   label: 'Reports',
   //   href: '/manager/reports',
