@@ -26,6 +26,7 @@ export const useGetAllLoans = (
   params: GetLoansParams = {},
 ) => {
   const duration= params.duration ?? 'all';
+  const page = params.page
   const isCustom = duration === 'custom';
 
   const canFetch =
@@ -37,6 +38,7 @@ export const useGetAllLoans = (
   const queryParams: GetLoansParams = {
     ...params,
     duration,
+    page,
     ...(isCustom
       ? {}
       : {
@@ -98,7 +100,6 @@ export const useGetDailyRepayment = (
 
       return res;
     },
-
     enabled: canFetch,
     placeholderData: keepPreviousData,
     staleTime: 30_000,

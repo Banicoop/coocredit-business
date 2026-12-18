@@ -12,7 +12,7 @@ const ManagerDashboard = async () => {
 
   const data = await getManagerDashboardStats({startDate: '', endDate: ''}) as any;
 
-  if(!data) return <ErrorPage label='Retry'/>
+  if(!data?.data) return <ErrorPage label='Retry'/>
 
   return (
     <Grid className='gap-6'>

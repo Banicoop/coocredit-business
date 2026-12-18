@@ -13,6 +13,7 @@ const LoanApplicationsTab = () => {
 
   
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [status, setStatus] = useState<LoanStatus | 'all'>('all');
   const [duration, setDuration] = useState<LoanDuration>('all');
   
@@ -26,6 +27,7 @@ const LoanApplicationsTab = () => {
     status: status === 'all' ? undefined : status,
     startDate: startDate || undefined,
     endDate: endDate || undefined,
+    page,
     duration,
     ...(duration === 'custom'
         ? {
@@ -72,6 +74,7 @@ const LoanApplicationsTab = () => {
     setDuration('all');
     setStartDate('');
     setEndDate('');
+    setPage(1)
   };
 
 
@@ -87,6 +90,9 @@ const LoanApplicationsTab = () => {
             error={isError ? error.message : undefined}
             isLoading={isPending}
             isFetching={isFetching}
+            onPageChange={(page) => {
+              setPage(page);
+            }}
             onRetry={() => refetch()}
             filters={{
               search,
