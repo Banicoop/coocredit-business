@@ -1,3 +1,4 @@
+import { CommissionParams } from "@/lib/actions/agent.actions";
 import { GetCustomersParams, GetLeadsParams } from "@/lib/fetchUtil/customers";
 import { GetLoansParams } from "@/types/domains/loan.types";
 
@@ -27,4 +28,16 @@ export const leadsQueryKeys = {
 
   list: (params: GetLeadsParams) =>
     [...leadsQueryKeys.lists(), params] as const,
+};
+
+
+export const commissionKeys = {
+  all: ["commissions"] as const,
+  list: () => [...commissionKeys.all, "list"] as const,
+};
+
+export const agentCommissionKeys = {
+  all: ['agent-commission'] as const,
+  list: (params: CommissionParams) =>
+    [...agentCommissionKeys.all, 'list', params] as const,
 };

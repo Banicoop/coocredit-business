@@ -1,12 +1,9 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { getAllCommissions } from "../actions/manager.actions";
+import { agentCommissionKeys, commissionKeys } from "./queries/keys";
+import { CommissionParams, getAgentCommissionAction } from "../actions/agent.actions";
 
 
-
-export const commissionKeys = {
-  all: ["commissions"] as const,
-  list: () => [...commissionKeys.all, "list"] as const,
-};
 
 export const commissionsQueryOptions = () =>
   queryOptions({
@@ -23,3 +20,24 @@ export const commissionsQueryOptions = () =>
   });
 
 export const useGetAllCommissions = () => useQuery(commissionsQueryOptions());
+
+
+export const useAgentCommission = ({
+  page = 1,
+  search = '',
+}: CommissionParams = {}) => {
+  return useQuery({
+    queryKey: agentCommissionKeys.list({ page, search }),
+    queryFn: async () => {
+      const res = await getAgentCommissionAction({ page, search });
+
+      if (!res.success) {
+        throw new Error(res.error || 'Failed to fetch commissions');
+      }
+
+      return res.data;
+    },
+    placeholderData: keepPreviousData, // no flicker when changing page or search
+    staleTime: 60 * 1000,
+  });
+};

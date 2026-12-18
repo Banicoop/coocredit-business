@@ -1,8 +1,9 @@
 'use client';
 
+import { EmptyState } from '@/components/primitive-ui/card-ui';
 import Button from '@/components/primitives/buttons/Button';
 import { TextField } from '@/components/primitives/inputs/TextField';
-import { Flex, Grid } from '@/components/ui/ui-layout';
+import { Flex, FlexBox, FlexCol, Grid } from '@/components/ui/ui-layout';
 import { useGetAllCommissions } from '@/lib/hooks/commisions';
 import { Commission } from '@/types/domains/commission.type';
 import { Search } from 'lucide-react';
@@ -99,16 +100,16 @@ const CommissionCard = ({ commission }: { commission: Commission }) => {
         <dd className='truncate text-right font-medium'>{commission.loanId}</dd>
 
         <dt className='text-gray-500'>Date</dt>
-        <dd className='text-right font-medium'>{formatDate(commission.createdAt)}</dd>
+        <dd className='text-right font-medium'>{formatDate(commission.createdAt as string)}</dd>
       </dl>
 
-      <Button variant='tertiary' className='bg-muted border'>Request Withdrawal</Button>
+      {/* <Button variant='tertiary' className='bg-muted border'>Request Withdrawal</Button> */}
     </div>
   );
 };
 
 const CommissionSkeleton = () => (
-  <div className='h-56 animate-pulse rounded-xl border bg-gray-100' />
+  <div className='h-56 animate-pulse rounded-xl border bg-white' />
 );
 
 const AllCommissions = () => {
@@ -129,24 +130,27 @@ const AllCommissions = () => {
 
   if (!commissions.length) {
     return (
-      <p className='py-10 text-center text-sm text-gray-500'>
-        No commissions found.
-      </p>
+      <FlexBox className='justify-center'>
+        <EmptyState message='No commissions found.'/>
+        <Button>Retry</Button>
+      </FlexBox>
     );
   }
 
   return (
     <div className='flex flex-col gap-4'>
-      {pagination && (
-        <p className='text-sm text-gray-500'>
-          Showing {commissions.length} of {pagination.total} commissions
-        </p>
-      )}
+      <FlexCol className='gap-6 md:flex-row justify-between'>
+        {pagination && (
+          <p className='text-sm text-gray-500'>
+            Showing {commissions.length} of {pagination.total} commissions
+          </p>
+        )}
+        <Button variant='primary' className=''>
+          <Link href='/manager/commissions/withdrawals' className=''>View Withdrawals</Link>
+        </Button>
+      </FlexCol>
 
-      <Flex className='gap-6 flex-1'>
         <TextField variant='primary' startIcon={<Search size={17}/>} placeholder='Search user, agents, customer, etc...' wrapperClassName='w-full'/>
-        <Link href='#' className=''>Withdrawals</Link>
-      </Flex>
 
       <Grid className='grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
         {commissions.map((commission) => (

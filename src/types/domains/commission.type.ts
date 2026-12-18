@@ -6,12 +6,12 @@ export type Commission = {
   loanId?: string;
   repaymentId?: string;
   status: string;
-  calculatedAt: string;
+  calculatedAt: string | Date;
   commissionId: string;
   userId: string;
   agentId: string;
-  createdAt: string;
-  payableAt?: string;
+  createdAt: string | Date;
+  payableAt?: string | Date;
   profile?: {
     firstName?: string;
     lastName?: string;

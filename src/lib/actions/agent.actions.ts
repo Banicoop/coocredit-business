@@ -115,3 +115,46 @@ export const newLoanAction = async (
     };
   }
 };
+
+
+export type CommissionParams = {
+  page?: number;
+  search?: string;
+};
+
+export const getAgentCommissionAction = async ({
+  page = 1,
+  search = '',
+}: CommissionParams = {}) => {
+  const token = await getAccessToken();
+
+  try {
+    const query = new URLSearchParams({ page: String(page) });
+    if (search.trim()) query.set('search', search.trim());
+
+    const result = await SERVER.get(`commission/users?${query.toString()}`, {
+      token,
+    });
+
+    if (result.error || !result.data) {
+      return {
+        success: false,
+        error: result.error || 'Unable to fetch commissions.',
+      };
+    }
+
+    return {
+      success: true,
+      message: result.message || 'Commissions fetched successfully.',
+      data: result.data,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Unable to fetch commissions. Please try again.',
+    };
+  }
+};

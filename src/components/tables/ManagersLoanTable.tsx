@@ -21,6 +21,7 @@ interface ManagersLoanTableProps {
   onSearchChange: (value: string) => void;
   onStatusChange: (value: LoanStatus | 'all') => void;
   onDurationChange: (value: LoanDuration) => void;
+  onPageChange: (value: number) => void;
   onDateChange: (
     field: 'startDate' | 'endDate',
     value: string
@@ -47,6 +48,7 @@ const ManagersLoanTable = ({
   onDateChange,
   onResetFilters,
   onDurationChange,
+  onPageChange,
   onRetry,
 }: ManagersLoanTableProps) => {
 
@@ -160,6 +162,7 @@ const ManagersLoanTable = ({
             onResetFilters={onResetFilters}
           />
         }
+        onPageChange={onPageChange}
         loading={isFetching}
         error={error}
         emptyMessage={
