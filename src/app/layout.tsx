@@ -28,7 +28,7 @@ const inter = Inter({
   style: ['normal', 'italic'],
 });
 
-export const katibeh = Katibeh({
+const katibeh = Katibeh({
   variable: '--font-katibeh-face',
   subsets: ['latin'],
   display: 'swap',
