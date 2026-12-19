@@ -39,7 +39,7 @@ const katibeh = Katibeh({
 export const metadata: Metadata = {
   title: {
     default: 'CooCredit Business - Manage customer businesses in a glance',
-    template: '% CooCredit'
+    template: '%s CooCredit'
   },
   icons: {
     icon: '/logo.svg'

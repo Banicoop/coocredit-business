@@ -159,7 +159,7 @@ const MobileSidebar = ({
 
         {/* Footer */}
         {footer && (
-          <div className="border-t border-neutral-100 p-4">
+          <div className="border-t border-neutral-100 p-4 mb-10">
             {footer}
           </div>
         )}
