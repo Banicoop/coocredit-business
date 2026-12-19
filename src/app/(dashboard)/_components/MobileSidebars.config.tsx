@@ -39,11 +39,6 @@ export const AgentMobileSidebar = () => {
               <Flex className="h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary font-bold">
                   {initials(user?.user?.firstName, user?.user?.lastName)}
                 </Flex>
-              {/* <Image
-                src={user1}
-                alt="user"
-                className="rounded-full h-14 w-14 object-cover"
-              /> */}
 
               <FlexCol>
                 <Typography weight="semibold">
