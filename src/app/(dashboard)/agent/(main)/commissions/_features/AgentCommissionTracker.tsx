@@ -7,7 +7,7 @@ import Typography from '@/components/primitives/Typography';
 import { ActionDropdown } from '@/components/ui/ActionDropDown';
 import ErrorPage from '@/components/ui/ErrorPage';
 import { FlexBox, FlexCol, Grid } from '@/components/ui/ui-layout';
-import { formatDate } from '@/helpers/funcs';
+import { formatDate, formatTaskType } from '@/helpers/funcs';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useAgentCommission } from '@/lib/hooks/commisions';
 import { Commission } from '@/types/domains/commission.type';
@@ -23,11 +23,7 @@ import { useState } from 'react';
 
 // const numberFormatter = new Intl.NumberFormat('en-NG');
 
-function formatTaskType(value?: string) {
-  if (value === 'disbursement_commission') return 'Disbursement';
-  if (value === 'repayment_commission') return 'Repayment';
-  return value?.replaceAll('_', ' ') ?? 'Other';
-}
+
 
 // function SummaryCard({
 //   label,

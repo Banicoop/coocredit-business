@@ -5,14 +5,13 @@ import Typography from '@/components/primitives/Typography';
 import { agentsSidebar, loanOfficerData, managersData, superAgentData } from '@/config/sidebar.config';
 import { useUserStore } from '@/store/useAuthStore';
 import Image from 'next/image';
-
 import user1 from '@/assets/images/user.png';
 import logo from '@/assets/svgs/logo.svg';
 import MobileSidebar from '@/components/ui/MobileSidebar';
 import { Flex, FlexCol } from '@/components/ui/ui-layout';
 import { LogOutIcon, MenuIcon } from 'lucide-react';
 import Button from '@/components/primitives/buttons/Button';
-import { initials } from '@/helpers/funcs';
+import { formatTaskType, initials } from '@/helpers/funcs';
 import LogoutModal from '@/components/ui/LogoutModal';
 
 
@@ -46,13 +45,13 @@ export const AgentMobileSidebar = () => {
                 </Typography>
 
                 <Typography
-                  className="uppercase text-primary"
+                  className="capitalize text-primary"
                 >
-                  {user?.user?.role}
+                  {formatTaskType(user?.user?.role)}
                 </Typography>
               </FlexCol>
             </Flex>
-             <Button variant='ghost' onClick={() => setOpenLogout(true)} className='cursor-pointer flex text-pretty justify-center text-center' startIcon={<LogOutIcon size={18} />}>Logout</Button>
+             <Button variant='ghost' onClick={() => setOpenLogout(true)} className='cursor-pointer flex text-pretty justify-center text-center mb-10' startIcon={<LogOutIcon size={18} />}>Logout</Button>
 
           </FlexCol>
         }

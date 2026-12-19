@@ -54,3 +54,9 @@ export const maskBVN = (bvn: string) => {
 
   return `******${bvn.slice(-4)}`;
 };
+
+export function formatTaskType(value?: string) {
+  if (value === 'disbursement_commission') return 'Disbursement';
+  if (value === 'repayment_commission') return 'Repayment';
+  return value?.replaceAll('_', ' ') ?? 'Other';
+}
