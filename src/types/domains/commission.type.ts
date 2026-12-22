@@ -26,3 +26,9 @@ export type Commission = {
   };
 };
 
+export type CommissionParams = {
+  page?: number;
+  size?: number;
+  search?: string;
+};
+

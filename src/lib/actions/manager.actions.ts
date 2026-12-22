@@ -4,6 +4,8 @@ import { SERVER } from "@/utils/fetchUtil";
 import { getAccessToken } from "./auth.actions";
 import { revalidateTag } from "next/cache";
 import { ActionResult, BUSINESS_USERS_TAG } from "../api";
+import { CommissionParams } from "./commission.actions";
+// import { CommissionParams } from "./agent.actions";
 
 type validateAgentPayload = {
      decision: 'APPROVE' | 'REJECT';
@@ -193,6 +195,27 @@ export const getAllCommissions = async () => {
   try {
     const token = await getAccessToken();
     const result = await SERVER.get('commission', { token });
+
+    return {
+      success: true as const,
+      data: result,
+    };
+  } catch (error: unknown) {
+    return {
+      success: false as const,
+      error: error instanceof Error ? error.message : 'Something went wrong. Please try again later',
+    };
+  }
+};
+
+
+export const getCommissionsWithdrawals = async ({page = 1,
+  search = ''}: CommissionParams) => {
+  try {
+    const query = new URLSearchParams({ page: String(page) });
+    if (search.trim()) query.set('search', search.trim());
+    const token = await getAccessToken();
+    const result = await SERVER.get(`commission/withdrawals?${query.toString()}`, { token });
 
     return {
       success: true as const,

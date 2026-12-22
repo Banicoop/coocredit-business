@@ -1,4 +1,4 @@
-import { CommissionParams } from "@/lib/actions/agent.actions";
+import { CommissionParams } from "@/lib/actions/commission.actions";
 import { GetCustomersParams, GetLeadsParams } from "@/lib/fetchUtil/customers";
 import { GetLoansParams } from "@/types/domains/loan.types";
 
@@ -33,7 +33,9 @@ export const leadsQueryKeys = {
 
 export const commissionKeys = {
   all: ["commissions"] as const,
-  list: () => [...commissionKeys.all, "list"] as const,
+  lists: () => [...commissionKeys.all, "list"] as const,
+  list: (params: CommissionParams) =>
+    [...commissionKeys.lists(), params] as const,
 };
 
 export const agentCommissionKeys = {
