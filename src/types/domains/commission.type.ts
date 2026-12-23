@@ -32,3 +32,6 @@ export type CommissionParams = {
   search?: string;
 };
 
+export type CommssionWithdrawalPayload = {
+  commissionIds: string[];
+};

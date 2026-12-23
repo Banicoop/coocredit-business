@@ -9,41 +9,13 @@ import ErrorPage from '@/components/ui/ErrorPage';
 import { FlexBox, FlexCol, Grid } from '@/components/ui/ui-layout';
 import { formatDate, formatTaskType } from '@/helpers/funcs';
 import { useDebounce } from '@/hooks/useDebounce';
-import { useAgentCommission } from '@/lib/hooks/commisions';
+import { useAgentCommission, useRequestWithdrawal } from '@/lib/hooks/commisions';
 import { Commission } from '@/types/domains/commission.type';
-import { Search } from 'lucide-react';
+import { CircleCheck, Search } from 'lucide-react';
 import { useState } from 'react';
+import CommissionWithdrawalModal from './CommissionWithdrawalModal';
 
 
-
-// const currencyFormatter = new Intl.NumberFormat('en-NG', {
-//   style: 'currency',
-//   currency: 'NGN',
-// });
-
-// const numberFormatter = new Intl.NumberFormat('en-NG');
-
-
-
-// function SummaryCard({
-//   label,
-//   value,
-//   detail,
-// }: {
-//   label: string;
-//   value: string;
-//   detail: string;
-// }) {
-//   return (
-//     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-//       <p className="text-sm font-medium text-slate-500">{label}</p>
-//       <p className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
-//         {value}
-//       </p>
-//       <p className="mt-1 text-sm text-slate-500">{detail}</p>
-//     </div>
-//   );
-// }
 
 const CommissionSkeleton = () => (
   <div className='h-56 animate-pulse rounded-xl border bg-white' />
@@ -53,12 +25,12 @@ const AgentCommissionTracker =  () => {
 
     const [page, setPage] = useState(1);
     const [search, setSearch] = useState('');
+    const [open, setOpen] = useState(false);
+    const [commission, setCommission] = useState<Commission | null>(null);
+
     const debouncedSearch = useDebounce(search);
 
-    const { data, isLoading, isFetching, isPending, isError, error, refetch } = useAgentCommission({
-        page,
-        search: debouncedSearch,
-    }) as any;
+    const { data, isLoading, isFetching, isPending, isError, error, refetch } = useAgentCommission({ page, search: debouncedSearch }) as any;
 
   // Adjust this line if your API wraps the array one level deeper.
   const commissions: Commission[] = data?.data ?? []
@@ -66,6 +38,11 @@ const AgentCommissionTracker =  () => {
 
   const handlePageChange = (page: number) => {
     setPage(page)
+  }
+
+  const handleSelectCommission = (item: Commission | null) => {
+    setOpen(true);
+    setCommission(item)
   }
 
 
@@ -123,13 +100,14 @@ const AgentCommissionTracker =  () => {
     {
         key: '',
         title: 'Action',
-        render: (_id: string, row: any) => (
+        render: (_id: string, row: Commission) => (
             <ActionDropdown 
                 actions={[
                     {
                         label: 'Request Withdrawal',
                         variant: 'primary',
-                        icon: ''
+                        icon: CircleCheck,
+                        onClick: () => handleSelectCommission(row)
                     }
                 ]}
             />
@@ -149,66 +127,20 @@ const AgentCommissionTracker =  () => {
     </FlexCol>
   )
 
-    // const totalAmount = commissions.reduce(
-    //     (sum, commission) => sum + commission.amount,
-    //     0,
-    // );
-
-    // const totalPoints = commissions.reduce(
-    //     (sum, commission) => sum + commission.rewardPoints,
-    //     0,
-    // );
-
-    // const pendingAmount = commissions
-    //     .filter((commission) => commission.status.toLowerCase() === 'pending')
-    //     .reduce((sum, commission) => sum + commission.amount, 0);
-
-    // const disbursementCount = commissions.filter(
-    //     (commission) => commission.taskType === 'disbursement_commission',
-    // ).length;
-
-    // const repaymentCount = commissions.filter(
-    //     (commission) => commission.taskType === 'repayment_commission',
-    // ).length;
-
   return (
-    <Grid className="gap-6">
-        
-        {/* <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <SummaryCard
-                label="Total commission"
-                value={currencyFormatter.format(totalAmount)}
-                detail={`${commissions.length} commission records`}
-            />
-            <SummaryCard
-                label="Pending commission"
-                value={currencyFormatter.format(pendingAmount)}
-                detail="Awaiting payment"
-            />
-            <SummaryCard
-                label="Reward points"
-                value={numberFormatter.format(totalPoints)}
-                detail="Points earned across all records"
-            />
-            <SummaryCard
-                label="Commission activity"
-                value={numberFormatter.format(commissions.length)}
-                detail={`${disbursementCount} disbursements · ${repaymentCount} repayments`}
-            />
-        </section> */}
+    <>
+      <BasicTable 
+          title={<CommissionTitle/>}
+          data={commissions} columns={colums} 
+          loading={isLoading || isFetching}
+          paginationMeta={pagination}
+          onPageChange={handlePageChange}
+          pagination
+          emptyMessage='No available commission'
+      />
 
-        <BasicTable 
-            title={<CommissionTitle/>}
-            // description='Track earnings from loan disbursements and repayments.'
-            data={commissions} columns={colums} 
-            loading={isLoading || isFetching}
-            paginationMeta={pagination}
-            onPageChange={handlePageChange}
-            pagination
-            emptyMessage='No available commission'
-        />
-
-    </Grid>
+    {commission && <CommissionWithdrawalModal open={open} setOpen={setOpen} commission={commission}/>}
+    </>
   );
 };
 

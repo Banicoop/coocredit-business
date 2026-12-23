@@ -1,5 +1,5 @@
-import { CommissionParams } from "@/lib/actions/commission.actions";
 import { GetCustomersParams, GetLeadsParams } from "@/lib/fetchUtil/customers";
+import { CommissionParams } from "@/types/domains/commission.type";
 import { GetLoansParams } from "@/types/domains/loan.types";
 
 

@@ -4,8 +4,8 @@ import { SERVER } from "@/utils/fetchUtil";
 import { getAccessToken } from "./auth.actions";
 import { revalidateTag } from "next/cache";
 import { ActionResult, BUSINESS_USERS_TAG } from "../api";
-import { CommissionParams } from "./commission.actions";
-// import { CommissionParams } from "./agent.actions";
+import { CommissionParams } from "@/types/domains/commission.type";
+
 
 type validateAgentPayload = {
      decision: 'APPROVE' | 'REJECT';

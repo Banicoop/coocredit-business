@@ -2,7 +2,7 @@
 
 import { SERVER } from "@/utils/fetchUtil";
 import { getAccessToken } from "./auth.actions";
-import { CommissionParams } from "@/types/domains/commission.type";
+import { CommissionParams, CommssionWithdrawalPayload } from "@/types/domains/commission.type";
 
 export const getAllCommissions = async ({
   page = 1,
@@ -70,6 +70,52 @@ export const getAgentCommissionAction = async ({
         error instanceof Error
           ? error.message
           : 'Unable to fetch commissions. Please try again.',
+    };
+  }
+};
+
+
+
+export const requestWithdrawal = async ({ commissionIds }: CommssionWithdrawalPayload) => {
+  // Server actions can be called with any input, so check it here too
+  if (
+    !Array.isArray(commissionIds) ||
+    commissionIds.length === 0 ||
+    !commissionIds.every((id) => typeof id === 'string' && id.trim())
+  ) {
+    return {
+      success: false as const,
+      error: 'Select at least one commission.',
+    };
+  }
+
+  try {
+    const token = await getAccessToken();
+
+    // Replace the path, and match the argument order of your SERVER.post
+    const result = await SERVER.post(
+      'commission/users/withdrawals',
+      { commissionIds: [...new Set(commissionIds)] }, // no duplicate IDs
+      { token },
+    );
+
+    // A successful POST may return no data, so only check for an error
+    if (result.error) {
+      return { success: false as const, error: String(result.error) };
+    }
+
+    return {
+      success: true as const,
+      message: result.message || 'Withdrawal request submitted.',
+      data: result.data,
+    };
+  } catch (error: unknown) {
+    return {
+      success: false as const,
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Unable to submit your withdrawal request.',
     };
   }
 };

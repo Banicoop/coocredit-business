@@ -3,7 +3,7 @@
 import { EmptyState } from '@/components/primitive-ui/card-ui';
 import Button from '@/components/primitives/buttons/Button';
 import { TextField } from '@/components/primitives/inputs/TextField';
-import { Flex, FlexBox, FlexCol, Grid } from '@/components/ui/ui-layout';
+import { FlexBox, FlexCol, Grid } from '@/components/ui/ui-layout';
 import { useGetAllCommissions } from '@/lib/hooks/commisions';
 import { Commission } from '@/types/domains/commission.type';
 import { Search } from 'lucide-react';

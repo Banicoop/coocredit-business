@@ -1,8 +1,9 @@
-import { CommissionParams } from "@/types/domains/commission.type";
-import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
+import { CommissionParams, CommssionWithdrawalPayload } from "@/types/domains/commission.type";
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCommissionsWithdrawals } from "../actions/manager.actions";
 import { agentCommissionKeys, commissionKeys } from "./queries/keys";
-import { getAgentCommissionAction, getAllCommissions } from "../actions/commission.actions";
+import { getAgentCommissionAction, getAllCommissions, requestWithdrawal } from "../actions/commission.actions";
+import { toast } from "sonner";
 
 
 export const commissionsQueryOptions = ({
@@ -69,3 +70,22 @@ export const useCommissionWithdrawal = ({
   });
 };
 
+export const useRequestWithdrawal = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: CommssionWithdrawalPayload) => {
+      const res = await requestWithdrawal(payload);
+
+      // Turn { success: false } into an error so onError runs
+      if (!res.success) throw new Error(res.error);
+
+      return res;
+    },
+    onSuccess: (res) => toast.success(res.message),
+    onError: (error) => toast.error(error.message),
+    // Refresh even after an error: a timed-out request may still have gone through
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: commissionKeys.all }),
+  });
+};
