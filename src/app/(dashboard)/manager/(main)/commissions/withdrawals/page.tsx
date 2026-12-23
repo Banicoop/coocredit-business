@@ -92,12 +92,12 @@ const CommissionWithdrawal = () => {
 
             {w.status === 'pending' && (
               <div className='flex justify-end gap-2'>
-                <Button
+                {/* <Button
                   variant='ghost'
                   onClick={() => setReview({ withdrawal: w, decision: 'reject' })}
                 >
                   Decline
-                </Button>
+                </Button> */}
                 <Button
                   variant='primary'
                   onClick={() => setReview({ withdrawal: w, decision: 'approve' })}

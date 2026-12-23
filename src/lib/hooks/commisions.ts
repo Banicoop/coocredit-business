@@ -86,7 +86,7 @@ export const useRequestWithdrawal = () => {
     onError: (error) => toast.error(error.message),
     // Refresh even after an error: a timed-out request may still have gone through
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: commissionKeys.all }),
+      queryClient.invalidateQueries({ queryKey: commissionKeys.lists() }),
   });
 };
 

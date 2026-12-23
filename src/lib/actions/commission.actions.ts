@@ -123,9 +123,9 @@ export const requestWithdrawal = async ({ commissionIds }: CommssionWithdrawalPa
 
 export const reviewWithdrawal = async ({
   requestId,
-  status,
+  decision,
 }: ReviewWithdrawalPayload) => {
-  if (!requestId || !['approve', 'reject'].includes(status)) {
+  if (!requestId || !['approve', 'reject'].includes(decision)) {
     return { success: false as const, error: 'Invalid request.' };
   }
 
@@ -133,9 +133,8 @@ export const reviewWithdrawal = async ({
     const token = await getAccessToken();
 
     // Replace the method, path and body with your real endpoint
-    const result = await SERVER.patch(
-      `commission/withdrawals/${encodeURIComponent(requestId)}`,
-      { status },
+    const result = await SERVER.post('commission/handle-withdrawal-request',
+      { decision, requestId },
       { token },
     );
 
@@ -145,7 +144,7 @@ export const reviewWithdrawal = async ({
 
     return {
       success: true as const,
-      message: result.message || `Withdrawal ${status}.`,
+      message: result.message || `Withdrawal ${decision}.`,
     };
   } catch (error: unknown) {
     return {
