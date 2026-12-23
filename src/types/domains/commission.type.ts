@@ -35,3 +35,9 @@ export type CommissionParams = {
 export type CommssionWithdrawalPayload = {
   commissionIds: string[];
 };
+
+export type ReviewWithdrawalPayload = {
+  decision: 'approve' | 'reject';
+  requestId: string;
+  rejectionReason?: string;
+};

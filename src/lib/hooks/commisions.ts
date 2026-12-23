@@ -1,8 +1,8 @@
-import { CommissionParams, CommssionWithdrawalPayload } from "@/types/domains/commission.type";
+import { CommissionParams, CommssionWithdrawalPayload, ReviewWithdrawalPayload } from "@/types/domains/commission.type";
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCommissionsWithdrawals } from "../actions/manager.actions";
 import { agentCommissionKeys, commissionKeys } from "./queries/keys";
-import { getAgentCommissionAction, getAllCommissions, requestWithdrawal } from "../actions/commission.actions";
+import { getAgentCommissionAction, getAllCommissions, requestWithdrawal, reviewWithdrawal } from "../actions/commission.actions";
 import { toast } from "sonner";
 
 
@@ -85,6 +85,24 @@ export const useRequestWithdrawal = () => {
     onSuccess: (res) => toast.success(res.message),
     onError: (error) => toast.error(error.message),
     // Refresh even after an error: a timed-out request may still have gone through
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: commissionKeys.all }),
+  });
+};
+
+
+export const useReviewWithdrawal = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: ReviewWithdrawalPayload) => {
+      const res = await reviewWithdrawal(payload);
+      if (!res.success) throw new Error(res.error);
+      return res;
+    },
+    onSuccess: (res) => toast.success(res.message),
+    onError: (error) => toast.error(error.message),
+    // Returning the promise keeps isPending true until the list has refreshed
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: commissionKeys.all }),
   });

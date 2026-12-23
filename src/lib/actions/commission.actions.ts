@@ -2,7 +2,7 @@
 
 import { SERVER } from "@/utils/fetchUtil";
 import { getAccessToken } from "./auth.actions";
-import { CommissionParams, CommssionWithdrawalPayload } from "@/types/domains/commission.type";
+import { CommissionParams, CommssionWithdrawalPayload, ReviewWithdrawalPayload } from "@/types/domains/commission.type";
 
 export const getAllCommissions = async ({
   page = 1,
@@ -116,6 +116,44 @@ export const requestWithdrawal = async ({ commissionIds }: CommssionWithdrawalPa
         error instanceof Error
           ? error.message
           : 'Unable to submit your withdrawal request.',
+    };
+  }
+};
+
+
+export const reviewWithdrawal = async ({
+  requestId,
+  status,
+}: ReviewWithdrawalPayload) => {
+  if (!requestId || !['approve', 'reject'].includes(status)) {
+    return { success: false as const, error: 'Invalid request.' };
+  }
+
+  try {
+    const token = await getAccessToken();
+
+    // Replace the method, path and body with your real endpoint
+    const result = await SERVER.patch(
+      `commission/withdrawals/${encodeURIComponent(requestId)}`,
+      { status },
+      { token },
+    );
+
+    if (result.error) {
+      return { success: false as const, error: String(result.error) };
+    }
+
+    return {
+      success: true as const,
+      message: result.message || `Withdrawal ${status}.`,
+    };
+  } catch (error: unknown) {
+    return {
+      success: false as const,
+      error:
+        error instanceof Error
+          ? error.message
+          : 'Unable to update this request.',
     };
   }
 };
