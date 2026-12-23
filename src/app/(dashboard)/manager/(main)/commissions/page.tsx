@@ -3,12 +3,12 @@
 import { EmptyState } from '@/components/primitive-ui/card-ui';
 import Button from '@/components/primitives/buttons/Button';
 import { TextField } from '@/components/primitives/inputs/TextField';
-import { Flex, FlexBox, FlexCol, Grid } from '@/components/ui/ui-layout';
+import { FlexBox, FlexCol, Grid } from '@/components/ui/ui-layout';
 import { useGetAllCommissions } from '@/lib/hooks/commisions';
 import { Commission } from '@/types/domains/commission.type';
 import { Search } from 'lucide-react';
 import Link from 'next/link';
-import React from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 
 
 const statusStyles: Record<string, string> = {
@@ -112,51 +112,145 @@ const CommissionSkeleton = () => (
   <div className='h-56 animate-pulse rounded-xl border bg-white' />
 );
 
+
+
+const PAGE_SIZE = 50;
+
 const AllCommissions = () => {
-  const { data, isPending } = useGetAllCommissions() as any;
+  const [input, setInput] = useState(''); // what the user is typing
+  const [search, setSearch] = useState(''); // what we send to the API
+  const [page, setPage] = useState(1);
+
+  // Debounce typing, and go back to page 1 when the search changes
+  useEffect(() => {
+    const next = input.trim();
+    if (next === search) return;
+
+    const timer = setTimeout(() => {
+      setSearch(next);
+      setPage(1);
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [input, search]);
+
+  const { data, isPending, isError, isPlaceholderData, refetch } =
+    useGetAllCommissions({ page, size: PAGE_SIZE, search }) as any;
 
   const commissions: Commission[] = data?.data?.data ?? [];
   const pagination = data?.data?.pagination;
+  const total = pagination?.total ?? 0;
+  const totalPages = pagination?.totalPages ?? 1;
 
-  if (isPending) {
+  const start = (page - 1) * PAGE_SIZE + 1;
+  const end = start + commissions.length - 1;
+
+  // First page, last page, and the current page with its neighbours
+  const pages = Array.from(new Set([1, page - 1, page, page + 1, totalPages]))
+    .filter((p) => p >= 1 && p <= totalPages)
+    .sort((a, b) => a - b);
+
+  const renderContent = () => {
+    if (isPending) {
+      return (
+        <Grid className='grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <CommissionSkeleton key={i} />
+          ))}
+        </Grid>
+      );
+    }
+
+    if (isError || !commissions.length) {
+      return (
+        <FlexBox className='justify-center'>
+          <EmptyState
+            message={
+              isError
+                ? 'Could not load commissions.'
+                : search
+                  ? `No commissions match "${search}".`
+                  : 'No commissions found.'
+            }
+          />
+          <Button onClick={() => refetch()}>Retry</Button>
+        </FlexBox>
+      );
+    }
+
     return (
-      <Grid className='grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <CommissionSkeleton key={i} />
-        ))}
-      </Grid>
-    );
-  }
-
-  if (!commissions.length) {
-    return (
-      <FlexBox className='justify-center'>
-        <EmptyState message='No commissions found.'/>
-        <Button>Retry</Button>
-      </FlexBox>
-    );
-  }
-
-  return (
-    <div className='flex flex-col gap-4'>
-      <FlexCol className='gap-6 md:flex-row justify-between'>
-        {pagination && (
-          <p className='text-sm text-gray-500'>
-            Showing {commissions.length} of {pagination.total} commissions
-          </p>
-        )}
-        <Button variant='primary' className=''>
-          <Link href='/manager/commissions/withdrawals' className=''>View Withdrawals</Link>
-        </Button>
-      </FlexCol>
-
-        <TextField variant='primary' startIcon={<Search size={17}/>} placeholder='Search user, agents, customer, etc...' wrapperClassName='w-full'/>
-
-      <Grid className='grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
+      <Grid
+        className={`grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 ${
+          isPlaceholderData ? 'opacity-50' : ''
+        }`}
+      >
         {commissions.map((commission) => (
           <CommissionCard key={commission._id} commission={commission} />
         ))}
       </Grid>
+    );
+  };
+
+  return (
+    <div className='flex flex-col gap-4'>
+      <FlexCol className='gap-6 md:flex-row justify-between'>
+        <p className='text-sm text-gray-500'>
+          {commissions.length > 0 &&
+            `Showing ${start}–${end} of ${total} commissions`}
+        </p>
+        <Button variant='primary'>
+          <Link href='/manager/commissions/withdrawals'>View Withdrawals</Link>
+        </Button>
+      </FlexCol>
+
+      {/* Stays mounted in every state, so it never loses focus */}
+      <TextField
+        variant='primary'
+        startIcon={<Search size={17} />}
+        placeholder='Search user, agents, customer, etc...'
+        wrapperClassName='w-full'
+        value={input}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+          setInput(e.target.value)
+        }
+      />
+
+      {renderContent()}
+
+      {totalPages > 1 && (
+        <nav
+          aria-label='Commissions pagination'
+          className='flex flex-wrap items-center justify-center gap-2'
+        >
+          <Button
+            disabled={page === 1 || isPlaceholderData}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            Previous
+          </Button>
+
+          {pages.map((p, i) => (
+            <Fragment key={p}>
+              {i > 0 && p - pages[i - 1] > 1 && <span>…</span>}
+              <Button
+                variant={p === page ? 'primary' : undefined}
+                aria-current={p === page ? 'page' : undefined}
+                disabled={isPlaceholderData}
+                onClick={() => setPage(p)}
+              >
+                {p}
+              </Button>
+            </Fragment>
+          ))}
+
+          <Button
+            disabled={page >= totalPages || isPlaceholderData}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            Next
+          </Button>
+        </nav>
+      )}
     </div>
   );
 };
