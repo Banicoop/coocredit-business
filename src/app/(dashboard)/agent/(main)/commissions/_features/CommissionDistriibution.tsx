@@ -22,14 +22,6 @@ const titleCase = (s: string) =>
 
 const CommissionDistribution =  ({ items }: { items: CommissionItem[] }) => {
 
-//   let items: CommissionItem[] = [];
-
-//   try {
-//     const res = await getCommissionDist() as any;
-//     items = res?.data ?? res?.payload ?? [];
-//   } catch (err) {
-//     console.error('Failed to load commission distribution:', err);
-//   }
 
   const total = items.reduce((sum, i) => sum + i.count, 0);
 

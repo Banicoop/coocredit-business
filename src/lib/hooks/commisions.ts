@@ -2,7 +2,7 @@ import { CommissionParams, CommssionWithdrawalPayload, ReviewWithdrawalPayload }
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCommissionsWithdrawals } from "../actions/manager.actions";
 import { agentCommissionKeys, commissionKeys } from "./queries/keys";
-import { getAgentCommissionAction, getAllCommissions, requestWithdrawal, reviewWithdrawal } from "../actions/commission.actions";
+import { getAgentCommissionAction, getAllCommissions, getUserCommissionWithdrawal, requestWithdrawal, reviewWithdrawal } from "../actions/commission.actions";
 import { toast } from "sonner";
 
 
@@ -55,9 +55,30 @@ export const useCommissionWithdrawal = ({
   search = '',
 }: CommissionParams = {}) => {
   return useQuery({
-    queryKey: agentCommissionKeys.list({ page, search }),
+    queryKey: commissionKeys.list({ page, search }),
     queryFn: async () => {
       const res = await getCommissionsWithdrawals({ page, search });
+
+      if (!res.success) {
+        throw new Error(res.error || 'Failed to fetch commissions');
+      }
+
+      return res.data;
+    },
+    placeholderData: keepPreviousData, // no flicker when changing page or search
+    staleTime: 60 * 1000,
+  });
+};
+
+
+export const useUserCommissionWithdrawal = ({
+  page = 1,
+  search = '',
+}: CommissionParams = {}) => {
+  return useQuery({
+    queryKey: commissionKeys.list({ page, search }),
+    queryFn: async () => {
+      const res = await getUserCommissionWithdrawal({ page, search });
 
       if (!res.success) {
         throw new Error(res.error || 'Failed to fetch commissions');
@@ -86,7 +107,7 @@ export const useRequestWithdrawal = () => {
     onError: (error) => toast.error(error.message),
     // Refresh even after an error: a timed-out request may still have gone through
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: commissionKeys.lists() }),
+      queryClient.invalidateQueries({ queryKey: commissionKeys.all }),
   });
 };
 
@@ -100,10 +121,14 @@ export const useReviewWithdrawal = () => {
       if (!res.success) throw new Error(res.error);
       return res;
     },
-    onSuccess: (res) => toast.success(res.message),
+    onSuccess: async (res) => {
+      toast.success(res.message);
+      // Refresh all commission withdrawal lists
+      await queryClient.invalidateQueries({
+        queryKey: commissionKeys.lists(),
+      });
+    },
     onError: (error) => toast.error(error.message),
     // Returning the promise keeps isPending true until the list has refreshed
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: commissionKeys.all }),
-  });
+  })
 };

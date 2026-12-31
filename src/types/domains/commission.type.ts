@@ -41,3 +41,16 @@ export type ReviewWithdrawalPayload = {
   requestId: string;
   rejectionReason?: string;
 };
+
+export type Withdrawal = {
+  _id: string;
+  requestId: string;
+  userId: string;
+  userDetails?: { firstName?: string; lastName?: string };
+  commissions: string[];
+  status: string;
+  requestedAt: string;
+};
+
+export type Review = { withdrawal: Withdrawal; decision: 'approve' | 'reject' };
+
