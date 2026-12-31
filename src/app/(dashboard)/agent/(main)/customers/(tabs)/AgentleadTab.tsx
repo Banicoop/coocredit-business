@@ -6,11 +6,15 @@ import React from 'react'
 
 const AgentleadTab = ({leads}: {leads: any}) => {
 
-  if(!leads) return <ErrorPage label={leads?.error || 'Failed to load customer data'} href='/' />
+  if(!leads) return(
+    <Grid className='p-4'>
+      <ErrorPage label={leads?.error || 'Failed to load customer data'} href='/' />
+    </Grid>
+  )
 
   return (
     <Grid className='gap-5'>
-      <Typography variant='h3' font='atomic'>Leads</Typography>
+      <Typography variant='h3'>Leads to Review</Typography>
       <AgentCustomerTable data={leads?.data ?? []} error={leads?.error} pagination={leads?.pagination}/>
     </Grid>
   )
