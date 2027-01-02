@@ -217,6 +217,7 @@ export const useDownloadLoanReport = () => {
     },
 
     onSuccess: (blob, format) => {
+      // @ts-ignore
       const file = new Blob([blob], {
         type:
           format === 'pdf'

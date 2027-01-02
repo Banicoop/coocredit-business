@@ -9,7 +9,7 @@ export const downloadLoanReport = async (format: LoanReportFormat) => {
   try {
     const token = await getAccessToken();
 
-    const result = await SERVER.get<Blob>('admin/loans/download', {
+    const result = await SERVER.get('admin/loans/download', {
       token,
       query: { format },
       responseType: 'blob',
