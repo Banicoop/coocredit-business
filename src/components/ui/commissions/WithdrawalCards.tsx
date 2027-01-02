@@ -1,4 +1,5 @@
 import Button from "@/components/primitives/buttons/Button";
+import Typography from "@/components/primitives/Typography";
 import { formatDate } from "@/helpers/funcs";
 import { cn } from "@/lib/utils";
 import { Withdrawal } from "@/types/domains/commission.type";
@@ -6,9 +7,10 @@ import { Withdrawal } from "@/types/domains/commission.type";
 interface WithdrawalCardProps {
   withdrawal: Withdrawal;
   onApprove?: (withdrawal: Withdrawal) => void;
+  onReject?: (withdrawal: Withdrawal) => void;
 }
 
-const statusStyles: Record<string, string> = {
+export const commissionStatusStyles: Record<string, string> = {
   pending: "bg-amber-100 text-amber-700",
   approved: "bg-emerald-100 text-emerald-700",
   rejected: "bg-red-100 text-red-700",
@@ -20,10 +22,8 @@ export const fullName = (w: Withdrawal) =>
     .filter(Boolean)
     .join(' ') || w.userId;
 
-export const WithdrawalCard = ({
-  withdrawal: w,
-  onApprove,
-}: WithdrawalCardProps) => {
+export const WithdrawalCard = ({ withdrawal: w, onApprove, onReject }: WithdrawalCardProps) => {
+
   return (
     <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
       {/* Header */}
@@ -33,7 +33,7 @@ export const WithdrawalCard = ({
         <span
           className={cn(
             "rounded-full px-2 py-1 text-xs capitalize",
-            statusStyles[w.status] ?? "bg-gray-100 text-gray-700"
+            commissionStatusStyles[w.status] ?? "bg-gray-100 text-gray-700"
           )}
         >
           {w.status}
@@ -52,15 +52,19 @@ export const WithdrawalCard = ({
         </p>
 
         <p>Requested {formatDate(w.requestedAt)}</p>
+        {w.rejectionReason && (
+          <Typography variant="small" color="destructive" className="mt-2">
+            Reason: {w.rejectionReason}
+          </Typography>
+        )}
       </div>
 
       {/* Actions */}
-      {w.status === "pending" &&  onApprove && (
+      {w.status === "pending" &&  onApprove && onReject && (
         <div className="flex justify-end gap-2">
             <Button
                 variant='ghost'
-                onClick={() => onApprove(w)}
-                //   onClick={() => setReview({ withdrawal: w, decision: 'reject' })}
+                onClick={() => onReject(w)}
                 >
                   Decline
             </Button>

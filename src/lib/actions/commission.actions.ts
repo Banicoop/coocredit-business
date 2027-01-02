@@ -123,10 +123,16 @@ export const requestWithdrawal = async ({ commissionIds }: CommssionWithdrawalPa
 
 export const reviewWithdrawal = async ({
   requestId,
-  decision,
+  decision, rejectionReason,
 }: ReviewWithdrawalPayload) => {
   if (!requestId || !['approve', 'reject'].includes(decision)) {
     return { success: false as const, error: 'Invalid request.' };
+  }
+
+  const reason = rejectionReason?.trim();
+
+  if (decision === 'reject' && !reason) {
+    return { success: false as const, error: 'Please provide a reason for declining.' };
   }
 
   try {
@@ -134,7 +140,7 @@ export const reviewWithdrawal = async ({
 
     // Replace the method, path and body with your real endpoint
     const result = await SERVER.post('commission/handle-withdrawal-request',
-      { decision, requestId },
+      { decision, requestId, ...(decision === 'reject' && { rejectionReason: reason }), },
       { token },
     );
 

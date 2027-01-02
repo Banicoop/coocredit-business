@@ -9,6 +9,7 @@ import { formatDateTime } from '@/helpers/funcs';
 import { ActionDropdown } from '../ui/ActionDropDown';
 import { BasicTable } from '../primitives/tables/BasicTable';
 import LoanTableFilters from '../ui/loans/LoanTableFilters';
+import { useDownloadLoanReport } from '@/lib/hooks/useLoans';
 
 
 interface ManagersLoanTableProps {
@@ -51,6 +52,8 @@ const ManagersLoanTable = ({
   onPageChange,
   onRetry,
 }: ManagersLoanTableProps) => {
+
+  // const { mutate: downloadReport, isPending } = useDownloadLoanReport();
 
 
   const columns = useMemo(

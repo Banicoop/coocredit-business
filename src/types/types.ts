@@ -57,6 +57,8 @@ export type User = {
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
+export type ResponseType = 'json' | 'text' | 'blob';
+
 export interface FetchOptions<TBody = unknown> {
   method?: HttpMethod;
   body?: TBody;
@@ -68,6 +70,7 @@ export interface FetchOptions<TBody = unknown> {
   query?: Record<string, string | number | boolean | undefined | null>; // Query parameters
   signal?: AbortSignal;    // For request cancellation
   revalidate?: number;     // Next.js ISR revalidation in seconds
+   responseType?: ResponseType;
 }
 
 export interface ApiResponse<TData> {

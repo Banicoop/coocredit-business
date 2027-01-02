@@ -7,13 +7,24 @@ import { Modal } from '@/components/primitives/modals/Modal';
 import { FlexCol, Grid } from '@/components/ui/ui-layout';
 import { useCommissionWithdrawal, useReviewWithdrawal } from '@/lib/hooks/commisions';
 import { Review, Withdrawal } from '@/types/domains/commission.type';
-import { CommissionSkeleton, fullName, WithdrawalCard } from '@/components/ui/xommissions/WithdrawalCards';
+import { CommissionSkeleton, fullName, WithdrawalCard } from '@/components/ui/commissions/WithdrawalCards';
+import { TextArea } from '@/components/primitives/inputs/TextArea';
 
 
 const CommissionWithdrawal = () => {
   const { data, isLoading, isError, refetch } = useCommissionWithdrawal() as any;
   const { mutate, isPending } = useReviewWithdrawal();
   const [review, setReview] = useState<Review | null>(null);
+
+  const [rejectionReason, setRejectionReason] = useState('');
+
+  const openReview = (withdrawal: Withdrawal, decision: Review['decision']) => {
+    setRejectionReason('');
+    setReview({ withdrawal, decision });
+  };
+
+  const isReject = review?.decision === 'reject';
+  const missingReason = isReject && !rejectionReason.trim();
 
   // Finds the array in the response. Replace with the exact path once confirmed.
   const withdrawals: Withdrawal[] = [data?.data?.payload, data?.data?.data].find(Array.isArray) ?? [];
@@ -23,9 +34,14 @@ const CommissionWithdrawal = () => {
   };
 
   const confirm = () => {
-    if (!review) return;
+    if (!review || missingReason) return;
+
     mutate(
-      { requestId: review.withdrawal.requestId, decision: 'approve' },
+      {
+        requestId: review.withdrawal.requestId,
+        decision: review.decision,
+        ...(isReject && { rejectionReason: rejectionReason.trim() }),
+      },
       { onSuccess: () => setReview(null) },
     );
   };
@@ -58,16 +74,12 @@ const CommissionWithdrawal = () => {
     return (
       <Grid className='grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'>
          {withdrawals.map((w) => (
-            <WithdrawalCard
-              key={w._id}
-              withdrawal={w}
-              onApprove={(withdrawal) =>
-                setReview({
-                  withdrawal,
-                  decision: "approve",
-                })
-              }
-            />
+           <WithdrawalCard
+            key={w._id}
+            withdrawal={w}
+            onApprove={(withdrawal) => openReview(withdrawal, 'approve')}
+            onReject={(withdrawal) => openReview(withdrawal, 'reject')}
+          />
           ))}
       </Grid>
     );
@@ -85,19 +97,33 @@ const CommissionWithdrawal = () => {
         <Modal.Header title={`${action} withdrawal`} description='' />
 
         <Modal.Body>
-          {review && (
-            <p className='text-sm text-gray-500'>
-              {action} the withdrawal request from{' '}
-              {fullName(review.withdrawal)} ({review.withdrawal.requestId})?
-            </p>
-          )}
+          <FlexCol>
+            {review && (
+                <p className='text-sm text-gray-500'>
+                  {action} the withdrawal request from{' '}
+                  {fullName(review.withdrawal)} ({review.withdrawal.requestId})?
+                </p>
+              )}
+            {isReject && (
+              <TextArea
+                id='rejectionReason'
+                label='Reason for declining'
+                rows={4}
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                disabled={isPending}
+                placeholder='Explain why this request is being declined'
+                className='w-full rounded-md border bg-transparent p-2 text-sm'
+              />
+            )}
+          </FlexCol>
         </Modal.Body>
 
         <Modal.Footer>
           <Button variant='ghost' disabled={isPending} onClick={close}>
             Cancel
           </Button>
-          <Button variant='primary' disabled={isPending} onClick={confirm}>
+          <Button variant='primary' disabled={isPending || missingReason} onClick={confirm}>
             {isPending ? 'Submitting...' : `Yes, ${action}`}
           </Button>
         </Modal.Footer>
