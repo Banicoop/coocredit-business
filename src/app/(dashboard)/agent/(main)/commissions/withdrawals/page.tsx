@@ -1,21 +1,17 @@
 'use client';
 
 import { BackButton } from '@/components/primitives/buttons/BackButton'
-import Typography from '@/components/primitives/Typography';
 import { PageHeader } from '@/components/ui/PageHeader'
 import { FlexCol, Grid } from '@/components/ui/ui-layout'
-import { CommissionSkeleton, WithdrawalCard } from '@/components/ui/xommissions/WithdrawalCards';
+import { CommissionSkeleton, WithdrawalCard } from '@/components/ui/commissions/WithdrawalCards';
 import { useUserCommissionWithdrawal } from '@/lib/hooks/commisions'
 import { Withdrawal } from '@/types/domains/commission.type';
-import React from 'react'
 
 
 
 const AgentCommissonWithdrawl = () => {
 
   const { data, isPending, isLoading, isError, error } = useUserCommissionWithdrawal() as any;
-
-  console.info('data:', data);
 
   const withdrawals: Withdrawal[] = [data?.data, data?.payload].find(Array.isArray) ?? [];
 

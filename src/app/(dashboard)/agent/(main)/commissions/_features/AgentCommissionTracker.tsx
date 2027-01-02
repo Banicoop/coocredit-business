@@ -9,17 +9,14 @@ import ErrorPage from '@/components/ui/ErrorPage';
 import { FlexBox, FlexCol, Grid } from '@/components/ui/ui-layout';
 import { formatDate, formatTaskType } from '@/helpers/funcs';
 import { useDebounce } from '@/hooks/useDebounce';
-import { useAgentCommission, useRequestWithdrawal } from '@/lib/hooks/commisions';
+import { useAgentCommission } from '@/lib/hooks/commisions';
 import { Commission } from '@/types/domains/commission.type';
 import { CircleCheck, Search } from 'lucide-react';
 import { useState } from 'react';
 import CommissionWithdrawalModal from './CommissionWithdrawalModal';
+import { CommissionSkeleton, commissionStatusStyles } from '@/components/ui/commissions/WithdrawalCards';
 
 
-
-const CommissionSkeleton = () => (
-  <div className='h-56 animate-pulse rounded-xl border bg-white' />
-);
 
 const AgentCommissionTracker =  () => {
 
@@ -87,7 +84,12 @@ const AgentCommissionTracker =  () => {
     { key: 'status', 
         title: 'Status',
         render: (val: string) => (
-            <Typography variant='small' color='active' className='capitalize'>{val}</Typography>
+            <span className={`inline-flex rounded-md px-3 py-1 text-xs font-medium capitalize ${
+              commissionStatusStyles[val] ?? 'bg-gray-100 text-gray-700'
+            }`}
+          >
+            {val}
+          </span>
         )
     },
     { 

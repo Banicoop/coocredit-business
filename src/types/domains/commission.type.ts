@@ -49,6 +49,7 @@ export type Withdrawal = {
   userDetails?: { firstName?: string; lastName?: string };
   commissions: string[];
   status: string;
+  rejectionReason?: string;
   requestedAt: string;
 };
 

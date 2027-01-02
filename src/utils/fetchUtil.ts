@@ -33,7 +33,19 @@ export async function fetchClient<
   endpoint: string,
   options: FetchOptions<TBody> = {}
 ): Promise<ApiResponse<TData>> {
-  const { method = 'GET', body, headers, token, query, signal, timeout, cache, tags, revalidate } = options;
+  const {
+    method = 'GET',
+    body,
+    headers,
+    token,
+    query,
+    signal,
+    timeout,
+    cache,
+    tags,
+    revalidate,
+    responseType = 'json',
+  } = options;
 
   const url = new URL(endpoint, BASE_URL);
 
@@ -47,7 +59,16 @@ export async function fetchClient<
 
   const requestHeaders = new Headers(headers);
 
-  requestHeaders.set('Accept', 'application/json');
+  if (!requestHeaders.has('Accept')) {
+    requestHeaders.set(
+      'Accept',
+      responseType === 'blob'
+        ? 'application/pdf, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/octet-stream, */*'
+        : responseType === 'text'
+          ? 'text/plain'
+          : 'application/json'
+    );
+  }
 
   if (token) {
     requestHeaders.set('Authorization', `Bearer ${token}`);
@@ -104,19 +125,43 @@ export async function fetchClient<
   try {
     const response = await fetch(url.toString(), nextOptions);
 
-    if (timeoutId) {
-      clearTimeout(timeoutId);
-    }
-
     const contentType = response.headers.get('content-type');
 
     let data: unknown = null;
 
     if (response.status !== 204) {
-      if (contentType?.includes('application/json')) {
-        data = await response.json();
+      if (!response.ok) {
+        // Read error bodies as JSON or text, even for Blob requests.
+        const errorText = await response.text();
+
+        if (contentType?.includes('application/json')) {
+          try {
+            data = JSON.parse(errorText);
+          } catch {
+            data = errorText;
+          }
+        } else {
+          data = errorText;
+        }
       } else {
-        data = await response.text();
+        switch (responseType) {
+          case 'blob':
+            data = await response.blob();
+            break;
+
+          case 'text':
+            data = await response.text();
+            break;
+
+          case 'json':
+          default:
+            if (contentType?.includes('application/json')) {
+              data = await response.json();
+            } else {
+              data = await response.text();
+            }
+            break;
+        }
       }
     }
 
@@ -126,7 +171,7 @@ export async function fetchClient<
         error: extractError(data, response.status),
         status: response.status,
         headers: response.headers,
-        success: false
+        success: false,
       };
     }
 
@@ -135,19 +180,15 @@ export async function fetchClient<
       error: null,
       status: response.status,
       headers: response.headers,
-      success: true
+      success: true,
     };
   } catch (error) {
-    if (timeoutId) {
-      clearTimeout(timeoutId);
-    }
-
     const message =
       error instanceof DOMException && error.name === 'AbortError'
         ? 'Request timed out.'
         : error instanceof Error
-        ? error.message
-        : 'Unexpected error occurred.';
+          ? error.message
+          : 'Unexpected error occurred.';
 
     return {
       data: null,
@@ -156,10 +197,12 @@ export async function fetchClient<
       error: message,
       status: 0,
     };
+  } finally {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+    }
   }
 }
-
-
 
 export const SERVER = {
   get: <TData>(

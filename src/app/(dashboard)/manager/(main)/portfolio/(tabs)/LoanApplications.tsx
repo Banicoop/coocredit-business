@@ -4,8 +4,9 @@ import ManagersLoanTable from '@/components/tables/ManagersLoanTable';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Grid } from '@/components/ui/ui-layout';
 import { useDebounce } from '@/hooks/useDebounce';
-import { useGetAllLoans } from '@/lib/hooks/useLoans';
+import { useDownloadLoanReport, useGetAllLoans } from '@/lib/hooks/useLoans';
 import { LoanDuration, LoanStatus } from '@/types/domains/loan.types';
+import { Download } from 'lucide-react';
 import { useState } from 'react';
 
 
@@ -21,6 +22,9 @@ const LoanApplicationsTab = () => {
   const debouncedSearch = useDebounce(search, 500);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+
+
+  const { mutate: downloadReport, isPending: downlPending } = useDownloadLoanReport();
 
   const { data, isPending, isFetching, isError, error, refetch } = useGetAllLoans({
     search: debouncedSearch || undefined,
@@ -82,7 +86,15 @@ const LoanApplicationsTab = () => {
     <Grid className='gap-6'>
         <PageHeader
             title='Loan Applications' 
-            description='Manage and review incoming enterprise loan requests.' />
+            description='Manage and review incoming enterprise loan requests.'
+            actions={[
+              {
+                label: 'Export Loans',
+                icon: <Download size={17}/>,
+                onClick: () => downloadReport('xlsx')
+              }
+            ]}
+           />
 
           <ManagersLoanTable
             data={data?.data ?? []}

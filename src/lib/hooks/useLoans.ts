@@ -9,6 +9,7 @@ import { approveBusinessLoans, rejectBusinessLoans } from '../actions/manager.ac
 import { unwrap } from '../api';
 import { newLoanAction, verifyLoanPin, VerifyLoanPinPayload } from "../actions/agent.actions";
 import { LoanApplicationPayload } from "@/schema/loan.schema";
+import { downloadLoanReport, LoanReportFormat } from "../actions/loan.actions";
 
 
 
@@ -196,6 +197,51 @@ export const useNewLoan = () => {
           queryKey: ["business-loans"],
         }),
       ]);
+    },
+  });
+};
+
+
+export const useDownloadLoanReport = () => {
+  return useMutation({
+    mutationKey: ['loans', 'download-report'],
+
+    mutationFn: async (format: LoanReportFormat) => {
+      const res = await downloadLoanReport(format);
+
+      if (!res.success) {
+        throw new Error(res.error);
+      }
+
+      return res.data;
+    },
+
+    onSuccess: (blob, format) => {
+      // @ts-ignore
+      const file = new Blob([blob], {
+        type:
+          format === 'pdf'
+            ? 'application/pdf'
+            : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+
+      const url = window.URL.createObjectURL(file);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `loan-report.${format}`;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+
+      toast.success('Loan report downloaded successfully');
+    },
+
+    onError: (error) => {
+      toast.error(error.message || 'Unable to download loan report');
     },
   });
 };
